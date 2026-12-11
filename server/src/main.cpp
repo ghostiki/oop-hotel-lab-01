@@ -2,7 +2,32 @@
 #include <iostream>
 #include <vector>
 
+#ifdef _WIN32
+#include <windows.h>
+
+namespace {
+class ConsoleEncoding {
+    UINT previous_ = GetConsoleOutputCP();
+
+public:
+    ConsoleEncoding() {
+        if (previous_ != 0) SetConsoleOutputCP(CP_UTF8);
+    }
+
+    ~ConsoleEncoding() {
+        if (previous_ != 0) {
+            std::cout.flush();
+            SetConsoleOutputCP(previous_);
+        }
+    }
+};
+}
+#endif
+
 int main() {
+#ifdef _WIN32
+    const ConsoleEncoding encoding;
+#endif
     using hotel::Room;
     const std::vector<Room> rooms{
         {"101", "Утренний двор", 1, 75},
